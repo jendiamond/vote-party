@@ -168,3 +168,25 @@ table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
 th { color: var(--muted); }
 .danger-zone { border-color: #f1c6c0; }
+
+/* ---------- party list ---------- */
+.list-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.party-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.party-card {
+  display: flex; flex-direction: column; gap: 8px; align-items: flex-start;
+  padding: 20px; min-height: 130px;
+  background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius);
+  color: var(--text); text-decoration: none; box-shadow: var(--shadow); transition: transform 0.1s;
+}
+.party-card:active { transform: scale(0.98); }
+.party-title { font-size: 1.3rem; }
+.status { margin-top: auto; font-size: 0.85rem; font-weight: 800; padding: 4px 12px; border-radius: 999px; background: #f3e9df; color: var(--muted); }
+.status.live { background: var(--green-soft); color: var(--green); }
+.status.done { background: #fff1cc; color: #8a5a00; }
+.all-link { margin-top: 40px; }
+select {
+  font: inherit; font-weight: 400; font-size: 1.1rem;
+  padding: 14px 16px; border: 2px solid var(--border); border-radius: 12px;
+  background: #fffdfb; color: var(--text); width: 100%;
+}
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }

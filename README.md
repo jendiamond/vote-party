@@ -2,17 +2,18 @@
 
 A Vue 3 voting app for parties and contests. People enter items (cookies, chili, costumes…), everyone fills out one vote card picking a favorite in each category, and the admin reveals the winners.
 
-The admin can change the **title**, what's being voted on (“Cookie” / “Baker”), and the **categories**, so it works for any contest.
+You can save as many **vote parties** as you like (Cookie Party 2026, Chili Cook-off, Cookie Party 2027…). Each one has its own title, categories, entries, votes and results, and its own link. The admin can change the **title**, what's being voted on (“Cookie” / “Baker”), and the **categories**, so it works for any contest.
 
 ## Screens
 
 | Screen | Who | What |
 |---|---|---|
-| **Home** | everyone | Big tablet-friendly buttons |
+| **All vote parties** | everyone | List of saved vote parties, newest first. **+ New vote party** (PIN) creates one, either with the cookie defaults or copying another party's categories. |
+| **Party home** | everyone | Big tablet-friendly buttons. Bookmark this page's link on the tablet for party day. |
 | **Add Cookie** | bakers | Enter an item name + who made it |
 | **Vote** | guests | Name + one pick per category. Each name can vote once. After submitting it shows “Pass the tablet” and resets in 10 seconds. |
 | **Results** | everyone | Hidden until the admin reveals them. Winner per category, ties shown, vote bars. |
-| **Admin** (⚙︎) | you | PIN protected. Open/close entries and voting, reveal results, edit title and categories, edit or delete entries, view or delete vote cards, start over. |
+| **Admin** (⚙︎) | you | PIN protected. Open/close entries and voting, reveal results, edit title and categories, edit or delete entries, view or delete vote cards, clear votes, delete the party. |
 
 Default admin PIN: **1234** (change it in `.env.local`, see below).
 
@@ -80,10 +81,11 @@ To redeploy after changes, run `npm run deploy` again.
 The admin PIN is a light lock for a friendly party, not real security. Anyone who reads the site's code can find it.
 
 ## A new contest later
-Either use **Admin → Clear everything**, or set `VITE_CONTEST_ID=xmas-2027` in `.env.local` and redeploy to start a fresh contest while keeping the old data.
+Go to **All vote parties → + New vote party**. Earlier parties stay saved with their results.
 
 ## Party-day checklist
-- [ ] Admin → set the title and categories → **Save settings**
+- [ ] **+ New vote party** → set the title and categories → **Save settings**
+- [ ] Open the party on the tablet and bookmark it / Add to Home Screen
 - [ ] Entries open: bakers add their cookies
 - [ ] Admin → close **Entries**
 - [ ] Guests vote

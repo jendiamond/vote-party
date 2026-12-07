@@ -1,5 +1,5 @@
 <script setup>
-import { state } from '../store.js'
+import { state, partyPath } from '../store.js'
 </script>
 
 <template>
@@ -11,17 +11,17 @@ import { state } from '../store.js'
     </p>
 
     <div class="big-buttons">
-      <RouterLink to="/enter" class="big-btn" :class="{ disabled: !state.contest.entriesOpen }">
+      <RouterLink :to="partyPath('enter')" class="big-btn" :class="{ disabled: !state.contest.entriesOpen }">
         <span class="emoji">📝</span>
         Enter a {{ state.contest.itemLabel.toLowerCase() }}
         <small v-if="!state.contest.entriesOpen">Entries closed</small>
       </RouterLink>
-      <RouterLink to="/vote" class="big-btn primary" :class="{ disabled: !state.contest.votingOpen }">
+      <RouterLink :to="partyPath('vote')" class="big-btn primary" :class="{ disabled: !state.contest.votingOpen }">
         <span class="emoji">🗳️</span>
         Vote
         <small v-if="!state.contest.votingOpen">Voting closed</small>
       </RouterLink>
-      <RouterLink to="/results" class="big-btn">
+      <RouterLink :to="partyPath('results')" class="big-btn">
         <span class="emoji">🏆</span>
         Results
         <small v-if="!state.contest.resultsRevealed">Coming soon</small>
@@ -31,5 +31,7 @@ import { state } from '../store.js'
     <div class="categories-preview">
       <span v-for="c in state.contest.categories" :key="c.id" class="chip">{{ c.name }}</span>
     </div>
+
+    <p class="all-link"><RouterLink to="/">← All vote parties</RouterLink></p>
   </section>
 </template>

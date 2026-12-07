@@ -1,5 +1,5 @@
 <script setup>
-import { state, results, admin } from '../store.js'
+import { state, results, admin, partyPath } from '../store.js'
 
 const pct = (votes, total) => (total ? Math.round((votes / total) * 100) : 0)
 </script>

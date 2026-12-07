@@ -1,6 +1,6 @@
 <script setup>
 import { ref, reactive, computed, onBeforeUnmount } from 'vue'
-import { state, actions, admin } from '../store.js'
+import { state, actions, admin, partyPath } from '../store.js'
 
 const voterName = ref('')
 const picks = reactive({})
@@ -67,7 +67,7 @@ onBeforeUnmount(() => clearTimeout(resetTimer))
 
       <p v-if="!state.contest.votingOpen && !admin.unlocked" class="banner">Voting is closed. Thanks!</p>
       <p v-else-if="!state.entries.length" class="banner">
-        No {{ state.contest.itemLabel.toLowerCase() }}s yet. <RouterLink to="/enter">Add one first</RouterLink>.
+        No {{ state.contest.itemLabel.toLowerCase() }}s yet. <RouterLink :to="partyPath('enter')">Add one first</RouterLink>.
       </p>
 
       <form v-else @submit.prevent="submit">

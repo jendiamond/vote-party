@@ -1,6 +1,9 @@
 <script setup>
 import { ref, reactive, watch } from 'vue'
-import { state, actions, admin, newCategoryId, firebaseEnabled, DEFAULT_CONTEST } from '../store.js'
+import { useRouter } from 'vue-router'
+import { state, actions, admin, newCategoryId, firebaseEnabled, partyPath } from '../store.js'
+
+const router = useRouter()
 
 const pin = ref('')
 const pinError = ref('')
@@ -88,11 +91,13 @@ async function removeBallot(b) {
 async function clearVotes() {
   if (confirm('Delete ALL votes? This cannot be undone.')) await actions.clear({ ballots: true })
 }
-async function clearEverything() {
-  if (confirm('Delete ALL entries and votes, and reset settings? This cannot be undone.')) {
-    await actions.clear({ entries: true, ballots: true })
-    await actions.saveContest({ ...DEFAULT_CONTEST })
-  }
+async function deleteParty() {
+  const answer = prompt(
+    `This permanently deletes "${state.contest.title}" with all its entries and votes.\n\nType DELETE to confirm.`
+  )
+  if (answer?.trim().toUpperCase() !== 'DELETE') return
+  await actions.deleteParty(state.partyId)
+  router.push('/')
 }
 </script>
 
@@ -132,7 +137,7 @@ async function clearEverything() {
         </div>
         <p class="muted small">
           {{ state.entries.length }} entries · {{ state.ballots.length }} votes ·
-          <RouterLink to="/results">preview results</RouterLink>
+          <RouterLink :to="partyPath('results')">preview results</RouterLink>
         </p>
       </div>
 
@@ -213,10 +218,14 @@ async function clearEverything() {
 
       <!-- Danger zone -->
       <div class="card danger-zone">
-        <h2>Start over</h2>
+        <h2>Danger zone</h2>
+        <p class="muted small">
+          To run another contest, don't delete this one — go to
+          <RouterLink to="/">all vote parties</RouterLink> and create a new one. This one stays saved.
+        </p>
         <div class="row-end">
           <button class="btn danger" @click="clearVotes">Clear all votes</button>
-          <button class="btn danger" @click="clearEverything">Clear everything</button>
+          <button class="btn danger" @click="deleteParty">Delete this vote party</button>
         </div>
       </div>
     </template>

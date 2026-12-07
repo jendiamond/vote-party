@@ -18,35 +18,68 @@ export const DEFAULT_CONTEST = {
 export const firebaseEnabled = !!import.meta.env.VITE_FIREBASE_PROJECT_ID
 
 export const state = reactive({
-  ready: false,
   error: '',
-  backendName: '',
+  // all parties
+  partiesReady: false,
+  parties: [],
+  // the party that is open right now
+  partyId: null,
+  partyReady: false,
+  notFound: false,
   contest: { ...DEFAULT_CONTEST },
   entries: [],
   ballots: [],
 })
 
-let backend
+const onError = (err) => {
+  console.error(err)
+  state.error = 'Could not reach the database. Check your connection or Firebase settings.'
+  state.partiesReady = true
+  state.partyReady = true
+}
 
-export async function init() {
+let backend
+const backendReady = (async () => {
   backend = firebaseEnabled
     ? (await import('./backends/firebase.js')).default
     : (await import('./backends/local.js')).default
-  state.backendName = backend.name
-  backend.subscribe(
+  backend.listParties((list) => {
+    state.parties = [...list].sort((a, b) => b.createdAt - a.createdAt)
+    state.partiesReady = true
+  }, onError)
+})()
+
+let unsubParty = null
+export async function openParty(pid) {
+  if (state.partyId === pid) return
+  await backendReady
+  unsubParty?.()
+  Object.assign(state, {
+    partyId: pid, partyReady: false, notFound: false,
+    contest: { ...DEFAULT_CONTEST }, entries: [], ballots: [],
+  })
+  unsubParty = backend.subscribe(
+    pid,
     (data) => {
+      if (state.partyId !== pid) return
+      state.notFound = !data.contest
       state.contest = { ...DEFAULT_CONTEST, ...(data.contest || {}) }
       state.entries = [...data.entries].sort((a, b) => a.createdAt - b.createdAt)
       state.ballots = [...data.ballots].sort((a, b) => a.createdAt - b.createdAt)
-      state.ready = true
+      state.partyReady = true
     },
-    (err) => {
-      console.error(err)
-      state.error = 'Could not reach the database. Check your connection or Firebase settings.'
-      state.ready = true
-    }
+    onError
   )
 }
+
+export function closeParty() {
+  unsubParty?.()
+  unsubParty = null
+  state.partyId = null
+}
+
+// Link to a page inside the open party, e.g. partyPath('vote') -> /p/abc/vote
+export const partyPath = (sub = '') => `/p/${state.partyId}${sub ? '/' + sub : ''}`
 
 // ---- helpers ----
 export const normalizeName = (name) =>
@@ -54,19 +87,37 @@ export const normalizeName = (name) =>
 
 export const newCategoryId = () => 'cat_' + Math.random().toString(36).slice(2, 9)
 
-// ---- actions ----
+const newPartyId = (title) =>
+  (normalizeName(title).slice(0, 40) || 'party') + '-' + Math.random().toString(36).slice(2, 6)
+
+// ---- actions (all act on the open party, except create/delete) ----
 export const actions = {
-  saveContest: (patch) => backend.saveContest(patch),
-  addEntry: (e) => backend.addEntry(e),
-  updateEntry: (id, patch) => backend.updateEntry(id, patch),
-  deleteEntry: (id) => backend.deleteEntry(id),
-  deleteBallot: (id) => backend.deleteBallot(id),
-  clear: (opts) => backend.clear(opts),
+  async createParty({ title, copyFrom }) {
+    await backendReady
+    const source = copyFrom ? state.parties.find((p) => p.id === copyFrom) : null
+    const base = source
+      ? { itemLabel: source.itemLabel, ownerLabel: source.ownerLabel, categories: source.categories }
+      : {}
+    const pid = newPartyId(title)
+    await backend.createParty(pid, { ...DEFAULT_CONTEST, ...base, title: title.trim() })
+    return pid
+  },
+  async deleteParty(pid) {
+    if (state.partyId === pid) closeParty()
+    await backend.deleteParty(pid)
+  },
+
+  saveContest: (patch) => backend.saveContest(state.partyId, patch),
+  addEntry: (e) => backend.addEntry(state.partyId, e),
+  updateEntry: (id, patch) => backend.updateEntry(state.partyId, id, patch),
+  deleteEntry: (id) => backend.deleteEntry(state.partyId, id),
+  deleteBallot: (id) => backend.deleteBallot(state.partyId, id),
+  clear: (opts) => backend.clear(state.partyId, opts),
 
   async castBallot(voterName, picks) {
     const key = normalizeName(voterName)
     if (!key) throw new Error('NAME')
-    await backend.castBallot(key, { voterName: voterName.trim(), picks })
+    await backend.castBallot(state.partyId, key, { voterName: voterName.trim(), picks })
   },
 
   hasVoted: (voterName) => state.ballots.some((b) => b.id === normalizeName(voterName)),

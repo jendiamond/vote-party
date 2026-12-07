@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import { state, actions, admin } from '../store.js'
+import { state, actions, admin, partyPath } from '../store.js'
 
 const name = ref('')
 const owner = ref('')
@@ -34,7 +34,7 @@ async function submit() {
     <h1>Enter a {{ state.contest.itemLabel.toLowerCase() }}</h1>
 
     <p v-if="!state.contest.entriesOpen && !admin.unlocked" class="banner">
-      Entries are closed. Head over to <RouterLink to="/vote">voting</RouterLink>!
+      Entries are closed. Head over to <RouterLink :to="partyPath('vote')">voting</RouterLink>!
     </p>
 
     <form v-else class="card form" @submit.prevent="submit">
