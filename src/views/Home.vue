@@ -1,0 +1,35 @@
+<script setup>
+import { state } from '../store.js'
+</script>
+
+<template>
+  <section class="hero">
+    <h1>{{ state.contest.title }}</h1>
+    <p class="muted">
+      {{ state.entries.length }} {{ state.contest.itemLabel.toLowerCase() }}{{ state.entries.length === 1 ? '' : 's' }} entered ·
+      {{ state.ballots.length }} vote{{ state.ballots.length === 1 ? '' : 's' }} cast
+    </p>
+
+    <div class="big-buttons">
+      <RouterLink to="/enter" class="big-btn" :class="{ disabled: !state.contest.entriesOpen }">
+        <span class="emoji">📝</span>
+        Enter a {{ state.contest.itemLabel.toLowerCase() }}
+        <small v-if="!state.contest.entriesOpen">Entries closed</small>
+      </RouterLink>
+      <RouterLink to="/vote" class="big-btn primary" :class="{ disabled: !state.contest.votingOpen }">
+        <span class="emoji">🗳️</span>
+        Vote
+        <small v-if="!state.contest.votingOpen">Voting closed</small>
+      </RouterLink>
+      <RouterLink to="/results" class="big-btn">
+        <span class="emoji">🏆</span>
+        Results
+        <small v-if="!state.contest.resultsRevealed">Coming soon</small>
+      </RouterLink>
+    </div>
+
+    <div class="categories-preview">
+      <span v-for="c in state.contest.categories" :key="c.id" class="chip">{{ c.name }}</span>
+    </div>
+  </section>
+</template>

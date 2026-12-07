@@ -1,0 +1,224 @@
+<script setup>
+import { ref, reactive, watch } from 'vue'
+import { state, actions, admin, newCategoryId, firebaseEnabled, DEFAULT_CONTEST } from '../store.js'
+
+const pin = ref('')
+const pinError = ref('')
+function tryUnlock() {
+  pinError.value = admin.unlock(pin.value) ? '' : 'Wrong PIN'
+  pin.value = ''
+}
+
+// Editable copy of the settings; saved with the Save button.
+const draft = reactive({ title: '', itemLabel: '', ownerLabel: '', categories: [] })
+const dirty = ref(false)
+function loadDraft() {
+  draft.title = state.contest.title
+  draft.itemLabel = state.contest.itemLabel
+  draft.ownerLabel = state.contest.ownerLabel
+  draft.categories = state.contest.categories.map((c) => ({ ...c }))
+  dirty.value = false
+}
+loadDraft()
+watch(() => state.contest, () => { if (!dirty.value) loadDraft() })
+watch(draft, () => (dirty.value = true), { deep: true, flush: 'sync' })
+
+const saveMsg = ref('')
+async function saveSettings() {
+  const categories = draft.categories
+    .map((c) => ({ id: c.id, name: c.name.trim() }))
+    .filter((c) => c.name)
+  if (!draft.title.trim() || !categories.length) {
+    saveMsg.value = 'A title and at least one category are required.'
+    return
+  }
+  await actions.saveContest({
+    title: draft.title.trim(),
+    itemLabel: draft.itemLabel.trim() || 'Entry',
+    ownerLabel: draft.ownerLabel.trim() || 'Name',
+    categories,
+  })
+  dirty.value = false
+  loadDraft()
+  saveMsg.value = 'Saved ✓'
+  setTimeout(() => (saveMsg.value = ''), 2500)
+}
+
+function addCategory() {
+  draft.categories.push({ id: newCategoryId(), name: '' })
+}
+function removeCategory(i) {
+  draft.categories.splice(i, 1)
+}
+function moveCategory(i, dir) {
+  const j = i + dir
+  if (j < 0 || j >= draft.categories.length) return
+  const [c] = draft.categories.splice(i, 1)
+  draft.categories.splice(j, 0, c)
+}
+
+const toggle = (key) => actions.saveContest({ [key]: !state.contest[key] })
+
+// Entries
+const editingId = ref(null)
+const editName = ref('')
+const editOwner = ref('')
+function startEdit(e) {
+  editingId.value = e.id
+  editName.value = e.name
+  editOwner.value = e.owner || ''
+}
+async function saveEdit() {
+  if (editName.value.trim()) {
+    await actions.updateEntry(editingId.value, { name: editName.value.trim(), owner: editOwner.value.trim() })
+  }
+  editingId.value = null
+}
+async function removeEntry(e) {
+  if (confirm(`Delete "${e.name}"? Votes for it will no longer count.`)) await actions.deleteEntry(e.id)
+}
+
+// Ballots
+const entryName = (id) => state.entries.find((e) => e.id === id)?.name || '—'
+async function removeBallot(b) {
+  if (confirm(`Delete ${b.voterName}'s vote card? They will be able to vote again.`)) await actions.deleteBallot(b.id)
+}
+
+// Danger zone
+async function clearVotes() {
+  if (confirm('Delete ALL votes? This cannot be undone.')) await actions.clear({ ballots: true })
+}
+async function clearEverything() {
+  if (confirm('Delete ALL entries and votes, and reset settings? This cannot be undone.')) {
+    await actions.clear({ entries: true, ballots: true })
+    await actions.saveContest({ ...DEFAULT_CONTEST })
+  }
+}
+</script>
+
+<template>
+  <section>
+    <h1>Admin</h1>
+
+    <form v-if="!admin.unlocked" class="card form narrow" @submit.prevent="tryUnlock">
+      <label>
+        Admin PIN
+        <input v-model="pin" type="password" inputmode="numeric" autocomplete="off" />
+      </label>
+      <button class="btn primary">Unlock</button>
+      <p v-if="pinError" class="banner error">{{ pinError }}</p>
+    </form>
+
+    <template v-else>
+      <p class="muted">
+        Storage:
+        <strong>{{ firebaseEnabled ? 'Firebase (shared across all devices)' : 'This device only' }}</strong>
+        · <a href="#" @click.prevent="admin.lock()">Lock admin</a>
+      </p>
+
+      <!-- Phase controls -->
+      <div class="card">
+        <h2>Party controls</h2>
+        <div class="toggles">
+          <button class="toggle" :class="{ on: state.contest.entriesOpen }" @click="toggle('entriesOpen')">
+            <span class="dot"></span> Entries {{ state.contest.entriesOpen ? 'open' : 'closed' }}
+          </button>
+          <button class="toggle" :class="{ on: state.contest.votingOpen }" @click="toggle('votingOpen')">
+            <span class="dot"></span> Voting {{ state.contest.votingOpen ? 'open' : 'closed' }}
+          </button>
+          <button class="toggle" :class="{ on: state.contest.resultsRevealed }" @click="toggle('resultsRevealed')">
+            <span class="dot"></span> Results {{ state.contest.resultsRevealed ? 'revealed' : 'hidden' }}
+          </button>
+        </div>
+        <p class="muted small">
+          {{ state.entries.length }} entries · {{ state.ballots.length }} votes ·
+          <RouterLink to="/results">preview results</RouterLink>
+        </p>
+      </div>
+
+      <!-- Settings -->
+      <form class="card form" @submit.prevent="saveSettings">
+        <h2>Vote settings</h2>
+        <label>Title of the vote <input v-model="draft.title" placeholder="Cookie Party 2026" /></label>
+        <div class="row">
+          <label>What's being voted on <input v-model="draft.itemLabel" placeholder="Cookie" /></label>
+          <label>Who made it <input v-model="draft.ownerLabel" placeholder="Baker" /></label>
+        </div>
+
+        <fieldset>
+          <legend>Categories</legend>
+          <div v-for="(c, i) in draft.categories" :key="c.id" class="cat-row">
+            <input v-model="c.name" placeholder="Category name" />
+            <button type="button" class="icon-btn" title="Move up" @click="moveCategory(i, -1)">↑</button>
+            <button type="button" class="icon-btn" title="Move down" @click="moveCategory(i, 1)">↓</button>
+            <button type="button" class="icon-btn danger" title="Remove" @click="removeCategory(i)">✕</button>
+          </div>
+          <button type="button" class="btn" @click="addCategory">+ Add category</button>
+        </fieldset>
+
+        <div class="row-end">
+          <span class="muted">{{ saveMsg }}</span>
+          <button type="button" class="btn" :disabled="!dirty" @click="loadDraft">Discard</button>
+          <button class="btn primary" :disabled="!dirty">Save settings</button>
+        </div>
+        <p class="muted small">
+          Tip: renaming a category keeps its votes. Removing one hides its votes.
+        </p>
+      </form>
+
+      <!-- Entries -->
+      <div class="card">
+        <h2>{{ state.contest.itemLabel }}s ({{ state.entries.length }})</h2>
+        <p v-if="!state.entries.length" class="muted">None yet.</p>
+        <ul class="admin-list">
+          <li v-for="e in state.entries" :key="e.id">
+            <template v-if="editingId === e.id">
+              <input v-model="editName" />
+              <input v-model="editOwner" :placeholder="state.contest.ownerLabel" />
+              <button class="btn primary" @click="saveEdit">Save</button>
+              <button class="btn" @click="editingId = null">Cancel</button>
+            </template>
+            <template v-else>
+              <span class="grow"><strong>{{ e.name }}</strong> <span class="muted">{{ e.owner }}</span></span>
+              <button class="btn" @click="startEdit(e)">Edit</button>
+              <button class="btn danger" @click="removeEntry(e)">Delete</button>
+            </template>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Ballots -->
+      <div class="card">
+        <h2>Vote cards ({{ state.ballots.length }})</h2>
+        <p v-if="!state.ballots.length" class="muted">No votes yet.</p>
+        <div v-else class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Voter</th>
+                <th v-for="c in state.contest.categories" :key="c.id">{{ c.name }}</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="b in state.ballots" :key="b.id">
+                <td><strong>{{ b.voterName }}</strong></td>
+                <td v-for="c in state.contest.categories" :key="c.id">{{ entryName(b.picks?.[c.id]) }}</td>
+                <td><button class="btn danger small" @click="removeBallot(b)">Delete</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Danger zone -->
+      <div class="card danger-zone">
+        <h2>Start over</h2>
+        <div class="row-end">
+          <button class="btn danger" @click="clearVotes">Clear all votes</button>
+          <button class="btn danger" @click="clearEverything">Clear everything</button>
+        </div>
+      </div>
+    </template>
+  </section>
+</template>

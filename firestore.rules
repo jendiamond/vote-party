@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Party-app rules: anyone with the link can read and add entries/votes.
+    // Vote cards can be created or deleted (by Admin) but never edited,
+    // so nobody can change someone else's vote.
+    // Everything locks automatically after the date below — change it for your next party.
+    function open() {
+      return request.time < timestamp.date(2027, 1, 31);
+    }
+
+    match /contests/{contestId} {
+      allow read: if true;
+      allow write: if open();
+
+      match /entries/{entryId} {
+        allow read: if true;
+        allow write: if open();
+      }
+
+      match /ballots/{ballotId} {
+        allow read: if true;
+        allow create, delete: if open();
+        allow update: if false;
+      }
+    }
+  }
+}
