@@ -367,12 +367,12 @@ th { color: var(--muted); font-weight: 900; }
 :root[data-theme="christmas"] .topbar nav a.router-link-exact-active { color: var(--berry-dark); }
 :root[data-theme="christmas"] .topbar::after {
   /* hand-drawn string of lights (src/assets/xmas-lights.png), repeated along the header */
-  bottom: -54px; height: 60px; pointer-events: none;
-  background: url("./assets/xmas-lights.png") repeat-x 0 0 / auto 60px;
+  bottom: -82px; height: 90px; pointer-events: none;
+  background: url("./assets/xmas-lights.png") repeat-x 0 0 / auto 90px;
   filter: drop-shadow(0 0 6px rgba(255, 236, 150, 0.7));
   animation: glow 1.8s ease-in-out infinite alternate;
 }
-:root[data-theme="christmas"] .page { padding-top: 64px; }
+:root[data-theme="christmas"] .page { padding-top: 94px; }
 
 /* party home title: white with a candy-cane red shadow */
 :root[data-theme="christmas"] .hero h1 {
