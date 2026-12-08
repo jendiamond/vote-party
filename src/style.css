@@ -339,9 +339,12 @@ th { color: var(--muted); font-weight: 900; }
 
 /* snowflake pattern instead of sprinkles */
 :root[data-theme="christmas"] body {
+  /* hand-drawn snowflakes (src/assets/xmas-snowflakes.png), softened by an evergreen veil */
   background-color: var(--bg);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' fill='none' opacity='.13'%3E%3Cg transform='translate(40 50)'%3E%3Cpath d='M0-14V14M-12-7L12 7M-12 7L12-7'/%3E%3Cpath d='M-4-10L0-6 4-10M-4 10L0 6 4 10'/%3E%3C/g%3E%3Cg transform='translate(160 120) scale(.75)'%3E%3Cpath d='M0-14V14M-12-7L12 7M-12 7L12-7'/%3E%3Cpath d='M-4-10L0-6 4-10M-4 10L0 6 4 10'/%3E%3C/g%3E%3Cg transform='translate(70 180) scale(.55)'%3E%3Cpath d='M0-14V14M-12-7L12 7M-12 7L12-7'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%23ffffff' opacity='.18'%3E%3Ccircle cx='120' cy='30' r='2.5'/%3E%3Ccircle cx='200' cy='200' r='2'/%3E%3Ccircle cx='15' cy='130' r='2'/%3E%3Ccircle cx='110' cy='95' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 220px 220px;
+  background-image:
+    linear-gradient(rgba(15, 61, 38, 0.7), rgba(15, 61, 38, 0.7)),
+    url("./assets/xmas-snowflakes.png");
+  background-size: auto, 310px auto;
 }
 
 /* text that sits directly on the dark background is snowy white;
@@ -360,16 +363,13 @@ th { color: var(--muted); font-weight: 900; }
 :root[data-theme="christmas"] .topbar { background: #c62832; }
 :root[data-theme="christmas"] .topbar nav a.router-link-exact-active { color: var(--berry-dark); }
 :root[data-theme="christmas"] .topbar::after {
-  bottom: -18px; height: 20px;
-  background:
-    radial-gradient(5px 7px at 12px 12px, #f4c542 92%, transparent) 0 0 / 96px 20px repeat-x,
-    radial-gradient(5px 7px at 36px 12px, #3fd17a 92%, transparent) 0 0 / 96px 20px repeat-x,
-    radial-gradient(5px 7px at 60px 12px, #6cc8ff 92%, transparent) 0 0 / 96px 20px repeat-x,
-    radial-gradient(5px 7px at 84px 12px, #ff6b8a 92%, transparent) 0 0 / 96px 20px repeat-x,
-    linear-gradient(#14391f, #14391f) 0 3px / 100% 2px no-repeat;
-  filter: drop-shadow(0 0 5px rgba(255, 236, 150, 0.85));
-  animation: twinkle 1.4s steps(2, jump-none) infinite;
+  /* hand-drawn string of lights (src/assets/xmas-lights.png), repeated along the header */
+  bottom: -54px; height: 60px; pointer-events: none;
+  background: url("./assets/xmas-lights.png") repeat-x 0 0 / auto 60px;
+  filter: drop-shadow(0 0 6px rgba(255, 236, 150, 0.7));
+  animation: glow 1.8s ease-in-out infinite alternate;
 }
+:root[data-theme="christmas"] .page { padding-top: 64px; }
 
 /* party home title: white with a candy-cane red shadow */
 :root[data-theme="christmas"] .hero h1 {
@@ -418,4 +418,7 @@ th { color: var(--muted); font-weight: 900; }
 /* move exactly one tile so the loop is seamless; a little sideways drift */
 @keyframes snow-near { to { background-position: 40px 240px; } }
 @keyframes snow-far { to { background-position: -30px 170px; } }
-@keyframes twinkle { 0% { opacity: 1; } 100% { opacity: 0.7; } }
+@keyframes glow {
+  from { filter: drop-shadow(0 0 3px rgba(255, 236, 150, 0.45)); }
+  to   { filter: drop-shadow(0 0 9px rgba(255, 236, 150, 0.95)); }
+}
