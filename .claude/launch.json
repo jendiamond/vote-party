@@ -4,7 +4,7 @@
     {
       "name": "vote-party",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["vite", "--port", "5173", "--strictPort"],
+      "runtimeArgs": ["vite", "--host", "--port", "5173"],
       "port": 5173
     }
   ]
