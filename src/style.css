@@ -332,24 +332,27 @@ th { color: var(--muted); font-weight: 900; }
   --sky: #9fdcf7;           /* icy blue */
   --grape: #e9f1f3;         /* snow white */
   --orange: #f4c542;
-  --bg: #0f3d26;            /* evergreen night */
+  --bg: #2a8fbd;            /* winter-sky blue */
   --pop: 5px 5px 0 #06200f;
   --pop-sm: 3px 3px 0 #06200f;
 }
 
 /* snowflake pattern instead of sprinkles */
 :root[data-theme="christmas"] body {
-  /* hand-drawn snowflakes (src/assets/xmas-snowflakes.png), softened by an evergreen veil */
+  /* hand-drawn snowflakes (src/assets/xmas-snowflakes.png) on a blue sky */
   background-color: var(--bg);
   background-image:
-    linear-gradient(rgba(15, 61, 38, 0.7), rgba(15, 61, 38, 0.7)),
-    url("./assets/xmas-snowflakes.png");
-  background-size: auto, 310px auto;
+    url("./assets/xmas-snowflakes.png");  /* drawn snowflakes in #04638F */
+  background-size: 310px auto;
 }
 
 /* text that sits directly on the dark background is snowy white;
    anything inside a white card goes back to dark pine */
-:root[data-theme="christmas"] .page { color: #ffffff; --muted: #cfe6d6; }
+:root[data-theme="christmas"] .page { color: #ffffff; --muted: #e6f4fb; }
+
+/* Christmas theme uses Raleway Medium (500) for all text */
+:root[data-theme="christmas"],
+:root[data-theme="christmas"] body * { font-weight: 500 !important; }
 :root[data-theme="christmas"] .page :is(.card, .category, .party-card, .entry-list li, .winner, .banner, .choice, .big-btn, .chip, .btn, .toggle, .status) {
   color: var(--choc); --muted: var(--choc-soft);
 }
@@ -357,7 +360,7 @@ th { color: var(--muted); font-weight: 900; }
 :root[data-theme="christmas"] .page .toggle.on,
 :root[data-theme="christmas"] .page .big-btn.primary { color: #ffffff; }
 :root[data-theme="christmas"] .all-link a,
-:root[data-theme="christmas"] .page > p a { color: var(--butter); }
+:root[data-theme="christmas"] .page > p a { color: #ffffff; }
 
 /* header: Santa red with a string of twinkle lights hanging under it */
 :root[data-theme="christmas"] .topbar { background: #c62832; }
