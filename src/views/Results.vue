@@ -1,7 +1,17 @@
 <script setup>
-import { state, results, admin, partyPath } from '../store.js'
+import { watch } from 'vue'
+import { state, results, admin, themeOf } from '../store.js'
+import { confetti } from '../confetti.js'
 
 const pct = (votes, total) => (total ? Math.round((votes / total) * 100) : 0)
+
+// Celebrate when the results are showing — on page load, or the moment
+// the admin flips "Results revealed" while guests are watching this screen.
+watch(
+  () => state.contest.resultsRevealed && state.ballots.length > 0,
+  (show) => show && confetti(140),
+  { immediate: true }
+)
 </script>
 
 <template>
@@ -9,7 +19,7 @@ const pct = (votes, total) => (total ? Math.round((votes / total) * 100) : 0)
     <h1>Results</h1>
 
     <div v-if="!state.contest.resultsRevealed && !admin.unlocked" class="card thanks">
-      <div class="emoji-xl">🤫</div>
+      <div class="emoji-xl">{{ themeOf(state.contest).icons.soon }}</div>
       <h2>Results are coming soon!</h2>
       <p class="muted">{{ state.ballots.length }} vote{{ state.ballots.length === 1 ? '' : 's' }} cast so far.</p>
     </div>

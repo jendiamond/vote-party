@@ -13,7 +13,24 @@ export const DEFAULT_CONTEST = {
   entriesOpen: true,
   votingOpen: true,
   resultsRevealed: false,
+  theme: 'party',
 }
+
+// Look-and-feel choices for a vote party. Colors live in style.css under [data-theme="…"].
+export const THEMES = {
+  party: {
+    name: '🎉 Party (sprinkles & confetti)',
+    icons: { brand: '🍪', enter: '📝', vote: '🗳️', results: '🏆', thanks: '🎉', soon: '🤫' },
+    confetti: ['#e8457c', '#33b89c', '#ffc94a', '#59a8ec', '#9b6bdc', '#ff8a3d'],
+  },
+  christmas: {
+    name: '🎄 Christmas (snow & twinkle lights)',
+    icons: { brand: '🎄', enter: '🎁', vote: '✉️', results: '⭐', thanks: '🎅', soon: '🎁' },
+    confetti: ['#d42e3a', '#1f8a4c', '#f4c542', '#ffffff', '#8fd3f4'],
+  },
+}
+
+export const themeOf = (contest) => THEMES[contest?.theme] || THEMES.party
 
 export const firebaseEnabled = !!import.meta.env.VITE_FIREBASE_PROJECT_ID
 
@@ -92,14 +109,16 @@ const newPartyId = (title) =>
 
 // ---- actions (all act on the open party, except create/delete) ----
 export const actions = {
-  async createParty({ title, copyFrom }) {
+  async createParty({ title, copyFrom, theme }) {
     await backendReady
     const source = copyFrom ? state.parties.find((p) => p.id === copyFrom) : null
     const base = source
       ? { itemLabel: source.itemLabel, ownerLabel: source.ownerLabel, categories: source.categories }
       : {}
     const pid = newPartyId(title)
-    await backend.createParty(pid, { ...DEFAULT_CONTEST, ...base, title: title.trim() })
+    await backend.createParty(pid, {
+      ...DEFAULT_CONTEST, ...base, title: title.trim(), theme: THEMES[theme] ? theme : 'party',
+    })
     return pid
   },
   async deleteParty(pid) {

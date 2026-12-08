@@ -1,5 +1,8 @@
 <script setup>
-import { state, partyPath } from '../store.js'
+import { computed } from 'vue'
+import { state, partyPath, themeOf } from '../store.js'
+
+const icons = computed(() => themeOf(state.contest).icons)
 </script>
 
 <template>
@@ -12,17 +15,17 @@ import { state, partyPath } from '../store.js'
 
     <div class="big-buttons">
       <RouterLink :to="partyPath('enter')" class="big-btn" :class="{ disabled: !state.contest.entriesOpen }">
-        <span class="emoji">📝</span>
+        <span class="emoji">{{ icons.enter }}</span>
         Enter a {{ state.contest.itemLabel.toLowerCase() }}
         <small v-if="!state.contest.entriesOpen">Entries closed</small>
       </RouterLink>
       <RouterLink :to="partyPath('vote')" class="big-btn primary" :class="{ disabled: !state.contest.votingOpen }">
-        <span class="emoji">🗳️</span>
+        <span class="emoji">{{ icons.vote }}</span>
         Vote
         <small v-if="!state.contest.votingOpen">Voting closed</small>
       </RouterLink>
       <RouterLink :to="partyPath('results')" class="big-btn">
-        <span class="emoji">🏆</span>
+        <span class="emoji">{{ icons.results }}</span>
         Results
         <small v-if="!state.contest.resultsRevealed">Coming soon</small>
       </RouterLink>

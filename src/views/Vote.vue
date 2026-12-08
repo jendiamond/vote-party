@@ -1,6 +1,7 @@
 <script setup>
 import { ref, reactive, computed, onBeforeUnmount } from 'vue'
-import { state, actions, admin, partyPath } from '../store.js'
+import { state, actions, admin, partyPath, themeOf } from '../store.js'
+import { confetti } from '../confetti.js'
 
 const voterName = ref('')
 const picks = reactive({})
@@ -28,6 +29,7 @@ async function submit() {
     await actions.castBallot(voterName.value, clean)
     done.value = true
     window.scrollTo({ top: 0, behavior: 'smooth' })
+    confetti()
     resetTimer = setTimeout(nextVoter, 10000) // shared tablet: auto-reset for the next person
   } catch (e) {
     if (e.message === 'DUPLICATE') error.value = `${voterName.value.trim()} has already voted.`
@@ -56,7 +58,7 @@ onBeforeUnmount(() => clearTimeout(resetTimer))
 <template>
   <section>
     <div v-if="done" class="card thanks">
-      <div class="emoji-xl">🎉</div>
+      <div class="emoji-xl">{{ themeOf(state.contest).icons.thanks }}</div>
       <h1>Thanks for voting, {{ voterName.trim() }}!</h1>
       <p class="muted">Pass the tablet to the next person.</p>
       <button class="btn primary big" @click="nextVoter">Next voter</button>

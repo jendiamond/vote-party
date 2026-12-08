@@ -1,12 +1,13 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { state, actions } from '../store.js'
+import { state, actions, THEMES } from '../store.js'
 import AdminGate from '../components/AdminGate.vue'
 
 const router = useRouter()
 const title = ref('')
 const copyFrom = ref('')
+const theme = ref('party')
 const busy = ref(false)
 const error = ref('')
 
@@ -15,7 +16,7 @@ async function create() {
   if (!title.value.trim()) return (error.value = 'Please give your vote party a title.')
   busy.value = true
   try {
-    const pid = await actions.createParty({ title: title.value, copyFrom: copyFrom.value })
+    const pid = await actions.createParty({ title: title.value, copyFrom: copyFrom.value, theme: theme.value })
     router.push(`/p/${pid}/admin`)
   } catch (e) {
     console.error(e)
@@ -42,6 +43,12 @@ async function create() {
             <option v-for="p in state.parties" :key="p.id" :value="p.id">
               Same categories as “{{ p.title }}”
             </option>
+          </select>
+        </label>
+        <label>
+          Theme
+          <select v-model="theme">
+            <option v-for="(t, key) in THEMES" :key="key" :value="key">{{ t.name }}</option>
           </select>
         </label>
         <p class="muted small">

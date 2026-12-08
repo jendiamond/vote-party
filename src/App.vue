@@ -1,16 +1,29 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
-import { state, partyPath } from './store.js'
+import { state, partyPath, themeOf } from './store.js'
 
 const route = useRoute()
 const inParty = computed(() => !!route.params.pid && state.partyReady && !state.notFound)
+const theme = computed(() => (inParty.value ? state.contest.theme || 'party' : 'party'))
+const icons = computed(() => themeOf({ theme: theme.value }).icons)
+
+// The theme name goes on <html data-theme="…"> so style.css can restyle everything.
+watchEffect(() => {
+  document.documentElement.dataset.theme = theme.value
+})
 </script>
 
 <template>
+  <!-- falling snow, only shown by the Christmas theme -->
+  <div v-if="theme === 'christmas'" class="snow" aria-hidden="true">
+    <div class="snow-layer near"></div>
+    <div class="snow-layer far"></div>
+  </div>
+
   <header class="topbar">
     <template v-if="inParty">
-      <RouterLink :to="partyPath()" class="brand">{{ state.contest.title }}</RouterLink>
+      <RouterLink :to="partyPath()" class="brand">{{ icons.brand }} {{ state.contest.title }}</RouterLink>
       <nav>
         <RouterLink :to="partyPath('enter')">Add {{ state.contest.itemLabel }}</RouterLink>
         <RouterLink :to="partyPath('vote')">Vote</RouterLink>

@@ -1,7 +1,7 @@
 <script setup>
 import { ref, reactive, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { state, actions, admin, newCategoryId, firebaseEnabled, partyPath } from '../store.js'
+import { state, actions, admin, newCategoryId, firebaseEnabled, partyPath, THEMES } from '../store.js'
 
 const router = useRouter()
 
@@ -13,10 +13,11 @@ function tryUnlock() {
 }
 
 // Editable copy of the settings; saved with the Save button.
-const draft = reactive({ title: '', itemLabel: '', ownerLabel: '', categories: [] })
+const draft = reactive({ title: '', itemLabel: '', ownerLabel: '', theme: 'party', categories: [] })
 const dirty = ref(false)
 function loadDraft() {
   draft.title = state.contest.title
+  draft.theme = THEMES[state.contest.theme] ? state.contest.theme : 'party'
   draft.itemLabel = state.contest.itemLabel
   draft.ownerLabel = state.contest.ownerLabel
   draft.categories = state.contest.categories.map((c) => ({ ...c }))
@@ -39,6 +40,7 @@ async function saveSettings() {
     title: draft.title.trim(),
     itemLabel: draft.itemLabel.trim() || 'Entry',
     ownerLabel: draft.ownerLabel.trim() || 'Name',
+    theme: draft.theme,
     categories,
   })
   dirty.value = false
@@ -149,6 +151,12 @@ async function deleteParty() {
           <label>What's being voted on <input v-model="draft.itemLabel" placeholder="Cookie" /></label>
           <label>Who made it <input v-model="draft.ownerLabel" placeholder="Baker" /></label>
         </div>
+        <label>
+          Theme
+          <select v-model="draft.theme">
+            <option v-for="(t, key) in THEMES" :key="key" :value="key">{{ t.name }}</option>
+          </select>
+        </label>
 
         <fieldset>
           <legend>Categories</legend>

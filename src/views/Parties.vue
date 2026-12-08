@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted } from 'vue'
-import { state, closeParty } from '../store.js'
+import { state, closeParty, themeOf } from '../store.js'
 
 onMounted(closeParty)
 
@@ -33,7 +33,7 @@ function status(p) {
 
     <div v-else class="party-grid">
       <RouterLink v-for="p in state.parties" :key="p.id" :to="`/p/${p.id}`" class="party-card">
-        <strong class="party-title">{{ p.title }}</strong>
+        <strong class="party-title">{{ themeOf(p).icons.brand }} {{ p.title }}</strong>
         <span class="muted small">{{ fmt(p.createdAt) }} · {{ (p.categories || []).length }} categories</span>
         <span class="status" :class="status(p).cls">{{ status(p).text }}</span>
       </RouterLink>
