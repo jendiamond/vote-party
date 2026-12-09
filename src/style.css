@@ -376,8 +376,9 @@ th { color: var(--muted); font-weight: 900; }
 
 /* party home title: white with a candy-cane red shadow */
 :root[data-theme="christmas"] .hero h1 {
-  color: #ffffff; -webkit-text-stroke: 2px var(--choc);
-  text-shadow: 5px 5px 0 var(--berry);
+  color: #fff;
+  -webkit-text-stroke: 0;   /* no outline */
+  text-shadow: 5px 5px 0 #04638F;
 }
 :root[data-theme="christmas"] .hero h1::before,
 :root[data-theme="christmas"] .hero h1::after { content: '✨'; -webkit-text-stroke: 0; text-shadow: none; font-size: 0.6em; vertical-align: middle; margin: 0 0.2em; }
