@@ -18,6 +18,7 @@ watchEffect(() => {
 <template>
   <!-- falling snow, only shown by the Christmas theme -->
   <div v-if="theme === 'christmas'" class="snow" aria-hidden="true">
+    <div class="snow-flakes"></div>
     <div class="snow-layer near"></div>
     <div class="snow-layer far"></div>
   </div>

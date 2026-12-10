@@ -338,13 +338,20 @@ th { color: var(--muted); font-weight: 900; }
 }
 
 /* snowflake pattern instead of sprinkles */
-:root[data-theme="christmas"] body {
-  /* hand-drawn snowflakes (src/assets/xmas-snowflakes.png) on a blue sky */
-  background-color: var(--bg);
-  background-image:
-    url("./assets/xmas-snowflakes.png");  /* drawn snowflakes in #04638F */
-  background-size: 310px auto;
+:root[data-theme="christmas"] body { background-color: var(--bg); background-image: none; }
+
+/* hand-drawn snowflakes (src/assets/xmas-snowflakes.png, ink in #04638F) slowly falling.
+   The layer is one tile taller than the screen and slides down exactly one tile, so the loop is seamless.
+   It moves with transform (GPU), not background-position, so it stays smooth on a tablet. */
+.snow-flakes {
+  position: absolute;
+  left: 0; right: 0;
+  top: -402px; bottom: 0;
+  background: url("./assets/xmas-snowflakes.png") repeat 0 0 / 310px 402px;
+  animation: flakes-fall 40s linear infinite;
+  will-change: transform;
 }
+@keyframes flakes-fall { to { transform: translateY(402px); } }
 
 /* text that sits directly on the dark background is snowy white;
    anything inside a white card goes back to dark pine */
