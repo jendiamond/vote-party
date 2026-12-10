@@ -2,6 +2,7 @@
 import { computed, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import { state, partyPath, themeOf } from './store.js'
+import GingerWalker from './components/GingerWalker.vue'
 
 const route = useRoute()
 const inParty = computed(() => !!route.params.pid && state.partyReady && !state.notFound)
@@ -43,4 +44,7 @@ watchEffect(() => {
     <p v-if="state.error" class="banner error">{{ state.error }}</p>
     <RouterView />
   </main>
+
+  <!-- the hand-drawn gingerbread man strolls across every Christmas page, chewing -->
+  <GingerWalker v-if="theme === 'christmas'" class="ginger-bottom" />
 </template>

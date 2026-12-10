@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { state, partyPath, themeOf } from '../store.js'
+import GingerWalker from '../components/GingerWalker.vue'
 
 const icons = computed(() => themeOf(state.contest).icons)
 </script>
@@ -12,6 +13,11 @@ const icons = computed(() => themeOf(state.contest).icons)
       {{ state.entries.length }} {{ state.contest.itemLabel.toLowerCase() }}{{ state.entries.length === 1 ? '' : 's' }} entered ·
       {{ state.ballots.length }} vote{{ state.ballots.length === 1 ? '' : 's' }} cast
     </p>
+
+    <!-- a second gingerbread man strolls just above the big buttons (Christmas only) -->
+    <div v-if="(state.contest.theme || 'party') === 'christmas'" class="ginger-lane" aria-hidden="true">
+      <GingerWalker class="ginger-high" />
+    </div>
 
     <div class="big-buttons">
       <RouterLink :to="partyPath('enter')" class="big-btn" :class="{ disabled: !state.contest.entriesOpen }">

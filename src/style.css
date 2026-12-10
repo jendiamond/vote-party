@@ -426,3 +426,63 @@ th { color: var(--muted); font-weight: 900; }
   from { filter: drop-shadow(0 0 3px rgba(255, 236, 150, 0.45)); }
   to   { filter: drop-shadow(0 0 9px rgba(255, 236, 150, 0.95)); }
 }
+
+/* ---------- walking, chewing gingerbread man (Christmas theme) ---------- */
+.ginger-walk {
+  pointer-events: none;          /* never blocks a tap */
+  width: 70px;
+  height: 172px;
+  animation: ginger-across 24s linear infinite;
+}
+/* walker 1: along the bottom of every Christmas page */
+.ginger-bottom { position: fixed; left: 0; bottom: 6px; z-index: 40; }
+
+/* walker 2 (Home only): stands on top of the big buttons, half a lap behind walker 1.
+   Layering: Christmas lights < gingerbread man < title text. */
+:root[data-theme="christmas"] .page { z-index: auto; }   /* let the page's children layer against the header */
+.ginger-lane { position: relative; height: 0; }   /* zero-height marker: his feet sit on the buttons */
+:root[data-theme="christmas"] body { overflow-x: clip; }   /* walking off the right edge never adds a sideways scrollbar */
+.ginger-lane > .ginger-high {
+  position: absolute;
+  bottom: -14px;
+  left: calc(50% - 50vw);
+  z-index: 11;                   /* above the header + lights (z-index 10) */
+  width: 94px;
+  height: 230px;
+  animation-delay: -12s;
+}
+:root[data-theme="christmas"] .hero > h1,
+:root[data-theme="christmas"] .hero > .muted { position: relative; z-index: 12; }   /* text stays in front of him */
+.ginger-waddle {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  animation: ginger-waddle 0.9s ease-in-out infinite;
+  filter: drop-shadow(3px 4px 0 rgba(4, 99, 143, 0.55));
+}
+.ginger-waddle img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ginger-head { animation: ginger-chew 0.42s ease-in-out infinite; }
+
+@keyframes ginger-across {
+  from { transform: translateX(-90px); }
+  to   { transform: translateX(calc(100vw + 20px)); }
+}
+@keyframes ginger-waddle {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  25%      { transform: rotate(0deg) translateY(-5px); }
+  50%      { transform: rotate(4deg) translateY(0); }
+  75%      { transform: rotate(0deg) translateY(-5px); }
+}
+@keyframes ginger-chew {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ginger-walk { display: none; }
+}
