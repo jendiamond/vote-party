@@ -250,6 +250,11 @@ legend { font-weight: 900; padding: 0 8px; }
 .bar span[style*="width: 0%"] { border-right: 0; }
 .bar-num { text-align: right; font-weight: 900; }
 
+.reveal { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 0 0 22px; }
+.reveal-btn { font-size: 1.3rem; padding: 16px 30px; }
+.tally { --c: var(--berry); }
+.tally h3 { margin: 0 0 10px; }
+
 /* ---------- party list ---------- */
 .list-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
 .party-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; padding-top: 8px; }

@@ -12,8 +12,8 @@ You can save as many **vote parties** as you like (Cookie Party 2026, Chili Cook
 | **Party home** | everyone | Big tablet-friendly buttons. Bookmark this page's link on the tablet for party day. |
 | **Add Cookie** | bakers | Enter an item name + who made it |
 | **Vote** | guests | Name + one pick per category. Each name can vote once. After submitting it shows “Pass the tablet” and resets in 10 seconds. |
-| **Results** | everyone | Hidden until the admin reveals them. Winner per category, ties shown, vote bars. |
-| **Admin** (⚙︎) | you | PIN protected. Open/close entries and voting, reveal results, edit title and categories, edit or delete entries, view or delete vote cards, clear votes, delete the party. |
+| **Results** | everyone | “Coming soon” until the admin reveals the winners, then just the winner of each category. Ties are shown. |
+| **Admin** (⚙︎) | you | PIN protected. See the full vote counts, open/close entries and voting, reveal the winners, edit title and categories, edit or delete entries, view or delete vote cards, clear votes, delete the party. |
 
 Default admin PIN: **1234** (change it in `.env.local`, see below).
 
@@ -89,4 +89,4 @@ Go to **All vote parties → + New vote party**. Earlier parties stay saved with
 - [ ] Entries open: bakers add their cookies
 - [ ] Admin → close **Entries**
 - [ ] Guests vote
-- [ ] Admin → close **Voting** → reveal **Results** 🏆
+- [ ] Admin → close **Voting** → tap **Reveal the winners** 🏆 (admin only; they appear on everyone's Vote and Results pages)

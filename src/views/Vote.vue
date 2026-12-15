@@ -2,6 +2,8 @@
 import { ref, reactive, computed, onBeforeUnmount } from 'vue'
 import { state, actions, admin, partyPath, themeOf } from '../store.js'
 import { confetti } from '../confetti.js'
+import Winners from '../components/Winners.vue'
+import RevealButton from '../components/RevealButton.vue'
 
 const voterName = ref('')
 const picks = reactive({})
@@ -57,15 +59,23 @@ onBeforeUnmount(() => clearTimeout(resetTimer))
 
 <template>
   <section>
-    <div v-if="done" class="card thanks">
+    <div v-if="done && !state.contest.resultsRevealed" class="card thanks">
       <div class="emoji-xl">{{ themeOf(state.contest).icons.thanks }}</div>
       <h1>Thanks for voting, {{ voterName.trim() }}!</h1>
       <p class="muted">Pass the tablet to the next person.</p>
       <button class="btn primary big" @click="nextVoter">Next voter</button>
     </div>
 
+    <!-- once the admin reveals the winners, they replace the voting form -->
+    <template v-else-if="state.contest.resultsRevealed">
+      <h1>The winners!</h1>
+      <RevealButton />
+      <Winners />
+    </template>
+
     <template v-else>
       <h1>Cast your vote</h1>
+      <RevealButton />
 
       <p v-if="!state.contest.votingOpen && !admin.unlocked" class="banner">Voting is closed. Thanks!</p>
       <p v-else-if="!state.entries.length" class="banner">

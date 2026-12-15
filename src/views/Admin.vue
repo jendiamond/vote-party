@@ -1,7 +1,8 @@
 <script setup>
 import { ref, reactive, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { state, actions, admin, newCategoryId, firebaseEnabled, partyPath, THEMES } from '../store.js'
+import RevealButton from '../components/RevealButton.vue'
+import { state, results, actions, admin, newCategoryId, firebaseEnabled, partyPath, THEMES } from '../store.js'
 
 const router = useRouter()
 
@@ -83,6 +84,9 @@ async function removeEntry(e) {
   if (confirm(`Delete "${e.name}"? Votes for it will no longer count.`)) await actions.deleteEntry(e.id)
 }
 
+// Full results
+const pct = (votes) => (state.ballots.length ? Math.round((votes / state.ballots.length) * 100) : 0)
+
 // Ballots
 const entryName = (id) => state.entries.find((e) => e.id === id)?.name || '—'
 async function removeBallot(b) {
@@ -133,14 +137,34 @@ async function deleteParty() {
           <button class="toggle" :class="{ on: state.contest.votingOpen }" @click="toggle('votingOpen')">
             <span class="dot"></span> Voting {{ state.contest.votingOpen ? 'open' : 'closed' }}
           </button>
-          <button class="toggle" :class="{ on: state.contest.resultsRevealed }" @click="toggle('resultsRevealed')">
-            <span class="dot"></span> Results {{ state.contest.resultsRevealed ? 'revealed' : 'hidden' }}
-          </button>
         </div>
         <p class="muted small">
           {{ state.entries.length }} entries · {{ state.ballots.length }} votes ·
-          <RouterLink :to="partyPath('results')">preview results</RouterLink>
+          <RouterLink :to="partyPath('results')">go to the Results page</RouterLink>
         </p>
+        <p class="muted small">
+          “Reveal the winners” shows them to everyone on the Vote and Results pages.
+        </p>
+        <RevealButton />
+      </div>
+
+      <!-- Full results: only shown here, behind the PIN -->
+      <div class="card">
+        <h2>All results</h2>
+        <p class="muted small">Only you see these counts. Everyone else sees just the winners, after you reveal them.</p>
+        <p v-if="!state.ballots.length" class="muted">No votes yet.</p>
+        <div v-else class="results-grid">
+          <div v-for="r in results" :key="r.category.id" class="tally">
+            <h3>{{ r.category.name }}</h3>
+            <ul class="bars">
+              <li v-for="row in r.ranked" :key="row.entry.id">
+                <span class="bar-label">{{ r.winners.includes(row) ? '🏆 ' : '' }}{{ row.entry.name }}</span>
+                <span class="bar"><span :style="{ width: pct(row.votes) + '%' }"></span></span>
+                <span class="bar-num">{{ row.votes }}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
       </div>
 
       <!-- Settings -->
