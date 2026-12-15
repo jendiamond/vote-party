@@ -481,6 +481,38 @@ th { color: var(--muted); font-weight: 900; }
 }
 .ginger-head { animation: ginger-chew 0.42s ease-in-out infinite; }
 
+/* victory dance (Vote page, after the winners are revealed): shuffles side to side,
+   hops, shimmies and twirls, in its own space above the winners so it covers nothing */
+.ginger-dance {
+  width: 94px;
+  height: 230px;
+  margin: 44px auto 26px;        /* headroom for the hops */
+  animation: ginger-shuffle 4.8s ease-in-out infinite;
+}
+.ginger-dance .ginger-waddle { animation: ginger-dance 2.4s ease-in-out infinite; }
+.ginger-dance .ginger-head { animation-duration: 0.3s; }
+
+@keyframes ginger-shuffle {
+  0%, 100% { transform: translateX(-100px); }
+  50%      { transform: translateX(100px); }
+}
+@keyframes ginger-dance {
+  /* shimmy */
+  0%   { transform: rotate(-14deg); }
+  10%  { transform: rotate(14deg); }
+  20%  { transform: rotate(-14deg); }
+  30%  { transform: rotate(14deg); }
+  /* crouch, then jump */
+  40%  { transform: scale(1.12, 0.86); }
+  50%  { transform: translateY(-40px) scale(0.95, 1.06); }
+  60%  { transform: scale(1.12, 0.86); }
+  /* twirl: flip around and back */
+  70%  { transform: translateY(-14px) scaleX(-1); }
+  80%  { transform: translateY(0) scaleX(-1) rotate(10deg); }
+  90%  { transform: translateY(-14px) scaleX(1); }
+  100% { transform: rotate(-14deg); }
+}
+
 @keyframes ginger-across {
   from { transform: translateX(-90px); }
   to   { transform: translateX(calc(100vw + 20px)); }

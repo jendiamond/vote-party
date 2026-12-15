@@ -7,6 +7,8 @@ import GingerWalker from './components/GingerWalker.vue'
 const route = useRoute()
 const inParty = computed(() => !!route.params.pid && state.partyReady && !state.notFound)
 const theme = computed(() => (inParty.value ? state.contest.theme || 'party' : 'party'))
+// On the Vote page, once the winners are revealed, he stops walking and dances there instead (Vote.vue).
+const dancing = computed(() => state.contest.resultsRevealed && route.path.endsWith('/vote'))
 const icons = computed(() => themeOf({ theme: theme.value }).icons)
 
 // The theme name goes on <html data-theme="…"> so style.css can restyle everything.
@@ -47,5 +49,5 @@ watchEffect(() => {
   </main>
 
   <!-- the hand-drawn gingerbread man strolls across every Christmas page, chewing -->
-  <GingerWalker v-if="theme === 'christmas'" class="ginger-bottom" />
+  <GingerWalker v-if="theme === 'christmas' && !dancing" class="ginger-bottom" />
 </template>

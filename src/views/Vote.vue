@@ -2,6 +2,7 @@
 import { ref, reactive, computed, onBeforeUnmount } from 'vue'
 import { state, actions, admin, partyPath, themeOf } from '../store.js'
 import { confetti } from '../confetti.js'
+import GingerWalker from '../components/GingerWalker.vue'
 import Winners from '../components/Winners.vue'
 import RevealButton from '../components/RevealButton.vue'
 
@@ -70,6 +71,7 @@ onBeforeUnmount(() => clearTimeout(resetTimer))
     <template v-else-if="state.contest.resultsRevealed">
       <h1>The winners!</h1>
       <RevealButton />
+      <GingerWalker v-if="state.contest.theme === 'christmas'" class="ginger-dance" />
       <Winners />
     </template>
 
